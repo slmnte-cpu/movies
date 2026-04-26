@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎬 سينما</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #07070f;
+    --surface: #111120;
+    --surface2: #1a1a2e;
+    --gold: #c9a227;
+    --gold-light: #f0c840;
+    --red: #e63946;
+    --text: #eeeef8;
+    --muted: #7878a0;
+    --border: rgba(201,162,39,0.15);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 15% 60%, rgba(201,162,39,0.05) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 85% 20%, rgba(230,57,70,0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ═══════════════ HEADER ═══════════════ */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: linear-gradient(to bottom, rgba(7,7,15,0.97), rgba(7,7,15,0.80));
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    text-decoration: none;
+  }
+
+  .logo-mark {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--gold), var(--red));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 20px rgba(201,162,39,0.3);
+  }
+
+  .logo-text {
+    font-size: 1.55rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 2px;
+  }
+
+  .header-badge {
+    font-size: 0.78rem;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 5px 14px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ═══════════════ HERO / SEARCH ═══════════════ */
+  .hero {
+    padding: 3rem 2rem 1.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .hero h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 1.2rem;
+    opacity: 0.85;
+  }
+
+  .hero h1 span { color: var(--gold); }
+
+  .search-wrap {
+    position: relative;
+    max-width: 550px;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 13px 22px 13px 52px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+  }
+
+  .search-wrap input::placeholder { color: var(--muted); }
+
+  .search-wrap input:focus {
+    border-color: var(--gold);
+    background: rgba(201,162,39,0.05);
+    box-shadow: 0 0 0 4px rgba(201,162,39,0.1);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 1rem;
+    pointer-events: none;
+  }
+
+  /* ═══════════════ FILTERS ═══════════════ */
+  .filters {
+    padding: 0.8rem 2rem 0;
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 6px 18px;
+    border-radius: 50px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .filter-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  .filter-btn.active {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    border-color: transparent;
+    color: #000;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(201,162,39,0.25);
+  }
+
+  /* ═══════════════ SECTION BAR ═══════════════ */
+  .section-bar {
+    padding: 1.8rem 2rem 0.8rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .section-rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to left, transparent, var(--border) 40%);
+  }
+
+  .results-tag {
+    font-size: 0.75rem;
+    color: var(--gold);
+    background: rgba(201,162,39,0.1);
+    border: 1px solid rgba(201,162,39,0.25);
+    border-radius: 12px;
+    padding: 3px 10px;
+    white-space: nowrap;
+  }
+
+  /* ═══════════════ GRID ═══════════════ */
+  .grid {
+    padding: 0 2rem 5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 1.4rem;
+  }
+
+  /* ═══════════════ CARD ═══════════════ */
+  .card {
+    background: var(--surface);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s;
+    animation: cardIn 0.45s ease both;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card:hover {
+    transform: translateY(-10px) scale(1.015);
+    border-color: rgba(201,162,39,0.5);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.7), 0 0 0 1px rgba(201,162,39,0.2);
+  }
+
+  .card:hover .card-overlay { opacity: 1; }
+  .card:hover .poster-bg { transform: scale(1.06); }
+
+  /* Poster */
+  .poster-wrap {
+    position: relative;
+    aspect-ratio: 2/3;
+    overflow: hidden;
+  }
+
+  .poster-bg {
+    width: 100%; height: 100%;
+    transition: transform 0.45s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .poster-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s ease;
+  }
+
+  .poster-emoji {
+    font-size: 4rem;
+    opacity: 0.6;
+    margin-bottom: 0.5rem;
+  }
+
+  .poster-title-bg {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 1.5rem 0.8rem 0.8rem;
+    background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, transparent 100%);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #fff;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  /* Overlay */
+  .card-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    backdrop-filter: blur(2px);
+  }
+
+  .play-btn {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    color: #000;
+    border: none;
+    padding: 11px 26px;
+    border-radius: 50px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    box-shadow: 0 8px 24px rgba(201,162,39,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .play-btn:hover { transform: scale(1.08); box-shadow: 0 12px 32px rgba(201,162,39,0.5); }
+
+  /* Badges */
+  .badge-rating {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(0,0,0,0.85);
+    border: 1px solid var(--gold);
+    border-radius: 7px;
+    padding: 3px 9px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .badge-quality {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--red);
+    border-radius: 5px;
+    padding: 3px 7px;
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.5px;
+  }
+
+  /* Card Body */
+  .card-body { padding: 0.9rem; }
+
+  .card-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-bottom: 0.45rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+  }
+
+  .meta-text {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .dot {
+    width: 3px; height: 3px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .genre-chip {
+    font-size: 0.67rem;
+    padding: 2px 9px;
+    border-radius: 5px;
+    background: rgba(201,162,39,0.1);
+    color: var(--gold);
+    border: 1px solid rgba(201,162,39,0.2);
+    font-weight: 600;
+  }
+
+  .card-btn {
+    display: block;
+    width: 100%;
+    padding: 8px;
+    border-radius: 9px;
+    text-align: center;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    background: rgba(201,162,39,0.08);
+    border: 1.5px solid rgba(201,162,39,0.35);
+    color: var(--gold);
+    transition: all 0.25s ease;
+  }
+
+  .card-btn:hover {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    color: #000;
+    border-color: transparent;
+    box-shadow: 0 6px 20px rgba(201,162,39,0.25);
+  }
+
+  /* Empty state */
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 5rem 2rem;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 3.5rem; display: block; margin-bottom: 1rem; opacity: 0.5; }
+  .empty p { font-size: 1rem; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .header-inner, .hero, .filters, .section-bar, .grid {
+      padding-right: 1rem;
+      padding-left: 1rem;
+    }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 1rem; }
+    .logo-text { font-size: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <div class="logo-mark">🎬</div>
+      <span class="logo-text">سينما</span>
+    </a>
+    <span class="header-badge" id="totalBadge">— فيلم</span>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>🎞️ اختار فيلمك <span>الليلة</span></h1>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" type="text" placeholder="ابحث بالاسم أو النوع..." autocomplete="off" />
+    </div>
+  </div>
+
+  <div class="filters" id="filtersBar"></div>
+
+  <div class="section-bar">
+    <span class="section-label">🎬 الأفلام</span>
+    <div class="section-rule"></div>
+    <span class="results-tag" id="resultsTag">—</span>
+  </div>
+
+  <div class="grid" id="moviesGrid"></div>
+</main>
+
+<script>
+/* =========================================================
+   ✏️ أضف أو عدّل أفلامك هنا — كل {} = فيلم واحد
+   ========================================================= */
+const MOVIES = [
+  {
+    title: "الفيل الأزرق",
+    year: 2014, genre: "إثارة", rating: "8.2", quality: "HD", lang: "عربي",
+    link: "https://example.com/movie1",
+    poster: "",
+    color: "linear-gradient(160deg,#0d0d2b,#1a1a4e,#0f3460)"
+  },
+  {
+    title: "الرسالة",
+    year: 1976, genre: "تاريخي", rating: "8.7", quality: "HD", lang: "عربي",
+    link: "https://example.com/movie2",
+    poster: "",
+    color: "linear-gradient(160deg,#1a1200,#3d2d00,#6b4f00)"
+  },
+  {
+    title: "ولاد رزق",
+    year: 2015, genre: "أكشن", rating: "7.8", quality: "HD", lang: "عربي",
+    link: "https://example.com/movie3",
+    poster: "",
+    color: "linear-gradient(160deg,#1a0500,#3d1000,#6b1e00)"
+  },
+  {
+    title: "دم الغزال",
+    year: 2005, genre: "رعب", rating: "7.4", quality: "HD", lang: "عربي",
+    link: "https://example.com/movie4",
+    poster: "",
+    color: "linear-gradient(160deg,#0d0000,#2b0000,#4a0000)"
+  },
+  {
+    title: "Dune: Part Two",
+    year: 2024, genre: "خيال علمي", rating: "8.5", quality: "4K", lang: "أجنبي",
+    link: "https://example.com/movie5",
+    poster: "",
+    color: "linear-gradient(160deg,#1f1100,#4a2900,#7a4400)"
+  },
+  {
+    title: "Oppenheimer",
+    year: 2023, genre: "دراما", rating: "8.9", quality: "4K", lang: "أجنبي",
+    link: "https://example.com/movie6",
+    poster: "",
+    color: "linear-gradient(160deg,#1a0000,#3d0000,#6b0000)"
+  },
+  {
+    title: "Interstellar",
+    year: 2014, genre: "خيال علمي", rating: "8.7", quality: "4K", lang: "أجنبي",
+    link: "https://example.com/movie7",
+    poster: "",
+    color: "linear-gradient(160deg,#000d1a,#00213d,#003566)"
+  },
+  {
+    title: "The Dark Knight",
+    year: 2008, genre: "أكشن", rating: "9.0", quality: "4K", lang: "أجنبي",
+    link: "https://example.com/movie8",
+    poster: "",
+    color: "linear-gradient(160deg,#080808,#141414,#202020)"
+  },
+  {
+    title: "Inception",
+    year: 2010, genre: "خيال علمي", rating: "8.8", quality: "4K", lang: "أجنبي",
+    link: "https://example.com/movie9",
+    poster: "",
+    color: "linear-gradient(160deg,#001a1a,#003d3d,#005c5c)"
+  },
+  {
+    title: "Parasite",
+    year: 2019, genre: "إثارة", rating: "8.6", quality: "HD", lang: "أجنبي",
+    link: "https://example.com/movie10",
+    poster: "",
+    color: "linear-gradient(160deg,#001500,#003300,#005200)"
+  },
+  {
+    title: "The Godfather",
+    year: 1972, genre: "دراما", rating: "9.2", quality: "HD", lang: "أجنبي",
+    link: "https://example.com/movie11",
+    poster: "",
+    color: "linear-gradient(160deg,#0d0800,#1f1400,#332000)"
+  },
+  {
+    title: "Forrest Gump",
+    year: 1994, genre: "رومانسي", rating: "8.8", quality: "HD", lang: "أجنبي",
+    link: "https://example.com/movie12",
+    poster: "",
+    color: "linear-gradient(160deg,#001a33,#003366,#004080)"
+  },
+];
+
+/* ─── Genre emoji map ─── */
+const EMOJIS = {
+  'أكشن':'💥','دراما':'🎭','كوميدي':'😂','رعب':'👻',
+  'خيال علمي':'🚀','رومانسي':'❤️','إثارة':'🔥','تاريخي':'🏛️','وثائقي':'📽️'
+};
+const emoji = g => EMOJIS[g] || '🎬';
+
+/* ─── State ─── */
+let activeGenre = 'الكل';
+let query = '';
+
+/* ─── Filters ─── */
+const genres = ['الكل', ...new Set(MOVIES.map(m => m.genre))];
+const filtersBar = document.getElementById('filtersBar');
+genres.forEach(g => {
+  const btn = document.createElement('button');
+  btn.className = 'filter-btn' + (g === 'الكل' ? ' active' : '');
+  btn.textContent = g;
+  btn.onclick = () => {
+    filtersBar.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeGenre = g;
+    render();
+  };
+  filtersBar.appendChild(btn);
+});
+
+/* ─── Search ─── */
+document.getElementById('searchInput').addEventListener('input', e => {
+  query = e.target.value.trim().toLowerCase();
+  render();
+});
+
+/* ─── Render ─── */
+function render() {
+  const list = MOVIES.filter(m => {
+    const gMatch = activeGenre === 'الكل' || m.genre === activeGenre;
+    const qMatch = !query
+      || m.title.toLowerCase().includes(query)
+      || m.genre.includes(query)
+      || String(m.year).includes(query);
+    return gMatch && qMatch;
+  });
+
+  document.getElementById('totalBadge').textContent = `${MOVIES.length} فيلم`;
+  document.getElementById('resultsTag').textContent = `${list.length} نتيجة`;
+
+  const grid = document.getElementById('moviesGrid');
+
+  if (!list.length) {
+    grid.innerHTML = `
+      <div class="empty">
+        <span class="empty-icon">🎬</span>
+        <p>ما في نتائج لبحثك، جرّب شي ثاني</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map((m, i) => `
+    <div class="card" style="animation-delay:${i * 0.04}s">
+      <div class="poster-wrap">
+        ${m.poster
+          ? `<img class="poster-img" src="${m.poster}" alt="${m.title}"
+                  onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />`
+          : ''}
+        <div class="poster-bg" style="background:${m.color};display:${m.poster?'none':'flex'}">
+          <span class="poster-emoji">${emoji(m.genre)}</span>
+          <div class="poster-title-bg">${m.title}</div>
+        </div>
+        <div class="card-overlay">
+          <a href="${m.link}" target="_blank" class="play-btn">▶ شاهد الآن</a>
+        </div>
+        <div class="badge-rating">⭐ ${m.rating}</div>
+        <div class="badge-quality">${m.quality}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title" title="${m.title}">${m.title}</div>
+        <div class="card-meta">
+          <span class="meta-text">${m.year}</span>
+          <div class="dot"></div>
+          <span class="meta-text">${m.lang}</span>
+          <span class="genre-chip">${m.genre}</span>
+        </div>
+        <a href="${m.link}" target="_blank" class="card-btn">▶ مشاهدة</a>
+      </div>
+    </div>
+  `).join('');
+}
+
+render();
+</script>
+</body>
+</html>
